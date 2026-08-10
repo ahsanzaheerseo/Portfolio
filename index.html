@@ -231,6 +231,20 @@
   .foot-inner a:hover{color:#fff}
   .foot-links{display:flex;gap:24px;flex-wrap:wrap}
 
+  /* clickable screenshots + lightbox */
+  .shot{position:relative}
+  .shot img{cursor:zoom-in}
+  .shot::after{content:"⤢  Click to enlarge";position:absolute;right:10px;bottom:10px;font-family:"IBM Plex Mono";font-size:10px;letter-spacing:.03em;color:#fff;background:rgba(14,31,56,.78);padding:5px 10px;border-radius:7px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+  .shot:hover::after{opacity:1;transform:none}
+  .lightbox{position:fixed;inset:0;z-index:100;background:rgba(8,16,30,.88);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:clamp(16px,4vw,48px)}
+  .lightbox.open{display:flex}
+  .lb-fig{max-width:1120px;width:100%;margin:0;transform:scale(.98);transition:transform .22s ease}
+  .lightbox.open .lb-fig{transform:scale(1)}
+  .lb-fig img{width:100%;height:auto;max-height:82vh;object-fit:contain;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);background:#fff}
+  .lb-fig figcaption{margin-top:14px;text-align:center;color:rgba(255,255,255,.82);font-family:"IBM Plex Mono";font-size:12px;letter-spacing:.04em}
+  .lb-close{position:fixed;top:20px;right:24px;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:24px;line-height:1;cursor:pointer;transition:background .18s,transform .18s;display:grid;place-items:center}
+  .lb-close:hover{background:rgba(255,255,255,.2);transform:scale(1.06)}
+
   .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
 
@@ -661,6 +675,28 @@
     </div>
   </div>
 </footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+  <button class="lb-close" id="lbClose" aria-label="Close preview">&times;</button>
+  <figure class="lb-fig">
+    <img id="lbImg" src="" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+</div>
+
+<script>
+(function(){
+  var lb=document.getElementById('lightbox'),lbImg=document.getElementById('lbImg'),lbCap=document.getElementById('lbCap'),lbClose=document.getElementById('lbClose');
+  function openLb(src,cap){lbImg.src=src;lbImg.alt=cap||'';lbCap.textContent=cap||'';lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+  function closeLb(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');document.body.style.overflow='';setTimeout(function(){if(!lb.classList.contains('open'))lbImg.src='';},220);}
+  document.querySelectorAll('.shot img').forEach(function(img){
+    img.addEventListener('click',function(){openLb(img.src,img.getAttribute('alt'));});
+  });
+  lbClose.addEventListener('click',closeLb);
+  lb.addEventListener('click',function(e){if(e.target===lb)closeLb();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('open'))closeLb();});
+})();
+</script>
 
 <script>
 (function(){
